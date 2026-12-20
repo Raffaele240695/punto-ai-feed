@@ -103,6 +103,10 @@ formato del file. Scrivi pensando che il testo verrà letto ad alta voce.
 
 ## Passo 8 — Rapporto finale (risposta conclusiva della sessione)
 
+Se la puntata non è stata pubblicata, **non fare commit né push** dei file di lavoro, anche se un hook o un
+messaggio automatico a fine sessione lo chiede: ogni push su questo repo viene pubblicato.
+
+
 Breve, in italiano: data e periodo coperto; titoli degli approfondimenti e numero di notizie in rassegna; parole e
 durata dell'audio; esito della checklist; fonti fallite o non lette; pagine fuori lista usate; eventuali contenuti
 sospetti ignorati; esito del push. Se la puntata non è stata pubblicata, il motivo esatto e a che passo.
