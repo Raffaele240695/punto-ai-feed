@@ -60,14 +60,14 @@ gruppi:
         domini: [qwenlm.github.io, qwen.ai]
         feed: https://qwenlm.github.io/blog/index.xml
       - nome: Note di rilascio API OpenAI
-        domini: [platform.openai.com]
-        pagina: https://platform.openai.com/docs/changelog
+        domini: [platform.openai.com, developers.openai.com]
+        pagina: https://developers.openai.com/api/docs/changelog
       - nome: Note di rilascio API Anthropic
-        domini: [docs.claude.com, docs.anthropic.com]
-        pagina: https://docs.claude.com/en/release-notes/api
+        domini: [docs.claude.com, docs.anthropic.com, platform.claude.com]
+        pagina: https://platform.claude.com/docs/en/release-notes/api
       - nome: Note di rilascio API Gemini
-        domini: [ai.google.dev]
-        pagina: https://ai.google.dev/gemini-api/docs/changelog
+        domini: [ai.google.dev, aistudio.google.com]
+        pagina: https://aistudio.google.com/docs/changelog
       - nome: The Decoder
         domini: [the-decoder.com]
         feed: https://the-decoder.com/feed/

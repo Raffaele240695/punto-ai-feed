@@ -8,6 +8,9 @@ set -uo pipefail
 cd "$(dirname "$0")"
 FASE="${1:-tutto}"
 TORCH_VERSION="2.12.1"
+# Download classico da Hugging Face (huggingface.co + CDN), senza il protocollo Xet
+# che usa host aggiuntivi non presenti tra i domini consentiti dell'ambiente cloud.
+export HF_HUB_DISABLE_XET=1
 
 scegli_python() {
   for p in python3.12 python3.13 python3.11 python3; do

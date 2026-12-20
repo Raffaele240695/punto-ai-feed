@@ -7,6 +7,7 @@ elevenlabs) senza toccare il resto della pipeline.
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -63,6 +64,8 @@ class KokoroEngine:
     """Motore TTS Kokoro (unico per l'MVP)."""
 
     def __init__(self, lang_code: str, voice: str, speed: float = 1.0) -> None:
+        # Download classico da Hugging Face, senza Xet (vedi setup.sh).
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
         # Import ritardato: kokoro (e numpy/soundfile) servono solo a runtime.
         from kokoro import KPipeline  # type: ignore
 
