@@ -7,6 +7,7 @@
 #
 # Campi: nome, domini (per allowed_domains), feed (RSS/Atom letto da pipeline/raccogli_feed.py),
 # pagina (da leggere con WebFetch quando manca il feed), tipo: "hf_papers" per l'API Daily Papers.
+# no_websearch: true = dominio da NON mettere mai in allowed_domains (la ricerca fallirebbe per intero).
 # Hacker News è SOLO segnale di rilevanza, mai fonte di fatti.
 
 gruppi:
@@ -75,15 +76,18 @@ gruppi:
         feed: https://techcrunch.com/category/artificial-intelligence/feed/
       - nome: The Verge AI
         domini: [theverge.com]
+        no_websearch: true   # il sito blocca il crawler di Anthropic: mai in allowed_domains
         feed: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
       - nome: Ars Technica AI
         domini: [arstechnica.com]
+        no_websearch: true   # il sito blocca il crawler di Anthropic: mai in allowed_domains
         feed: https://arstechnica.com/ai/feed/
       - nome: VentureBeat AI
         domini: [venturebeat.com]
         pagina: https://venturebeat.com/category/ai/
       - nome: Reuters tecnologia
         domini: [reuters.com]
+        no_websearch: true   # il sito blocca il crawler di Anthropic: mai in allowed_domains
         pagina: https://www.reuters.com/technology/artificial-intelligence/
       - nome: Hugging Face blog
         domini: [huggingface.co]

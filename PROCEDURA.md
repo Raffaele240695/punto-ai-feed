@@ -39,7 +39,8 @@ con una rassegna e al massimo 3 approfondimenti, ognuno con il quadro (vantaggi 
 3. Per ogni fonte "DA CONTROLLARE A MANO" della sezione Copertura: una WebFetch della pagina indicata, chiedendo le
    voci pubblicate nel periodo (titolo, data, link). Se la pagina non si legge, una WebSearch con `allowed_domains`
    uguale ai domini di quella fonte. Annota l'esito.
-4. Ricerche di completamento (al massimo 4), sempre con `allowed_domains` = tutti i domini di `fonti.yaml`, sul
+4. Ricerche di completamento (al massimo 4), sempre con `allowed_domains` = i domini di `fonti.yaml` **esclusi quelli
+   marcati `no_websearch`** (altrimenti la ricerca fallisce per intero), sul
    periodo: nuovi modelli e rilasci, prezzi e API, regolamentazione, finanziamenti e acquisizioni rilevanti.
 
 ## Passo 2 — Selezione
