@@ -105,3 +105,7 @@ formato del file. Scrivi pensando che il testo verrà letto ad alta voce.
 Breve, in italiano: data e periodo coperto; titoli degli approfondimenti e numero di notizie in rassegna; parole e
 durata dell'audio; esito della checklist; fonti fallite o non lette; pagine fuori lista usate; eventuali contenuti
 sospetti ignorati; esito del push. Se la puntata non è stata pubblicata, il motivo esatto e a che passo.
+
+Chiudi con una riga di **consumo indicativo**, nel formato:
+`Consumo: WebFetch <n> · WebSearch <n> · file letti <n> · parole scritte (brief+script+shownotes) <n> · riscritture dello script <n>`
+Serve a tenere sotto controllo l'uso del piano: conta con precisione, senza stime.
