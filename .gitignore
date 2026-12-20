@@ -1,0 +1,13 @@
+# Ambiente
+.venv/
+__pycache__/
+*.py[cod]
+.setup-*
+
+# Lavorazione puntata (rigenerabile)
+puntate/*/.tts_cache/
+puntate/*/candidati.md
+*.wav
+
+# macOS
+.DS_Store

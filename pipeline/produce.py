@@ -1,0 +1,253 @@
+"""Produzione di una puntata di "Il punto sull'AI". Deterministico, senza LLM.
+
+Uso:
+    python pipeline/produce.py puntate/AAAA-MM-GG             # produce e aggiorna il feed
+    python pipeline/produce.py puntate/AAAA-MM-GG --verifica  # solo controlli, niente audio
+
+Input nella cartella della puntata: script.md, shownotes.md, notizie.yaml.
+Flusso: controlli -> pronunce -> chunk -> TTS (con ripresa) -> mp3 in docs/episodes
+-> episodes.yaml + feed.xml (con retention) -> storico.yaml.
+Derivato da Podcast/pipeline/produce.py. Se un passo fallisce, feed e storico non vengono toccati.
+"""
+from __future__ import annotations
+
+import logging
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import frontmatter
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+sys.path.insert(0, str(ROOT / "pipeline"))
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                    datefmt="%H:%M:%S")
+logger = logging.getLogger("produce")
+
+MAX_CHUNK_CHARS = 350
+DATA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class ErroreVerifica(Exception):
+    pass
+
+
+def load_yaml(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def apply_pronunce(text: str, pronunce: dict[str, str]) -> str:
+    """Sostituisce solo parole intere, case-sensitive per le sigle."""
+    for src, dst in pronunce.items():
+        text = re.sub(rf"(?<!\w){re.escape(src)}(?!\w)", dst, text)
+    return text
+
+
+def split_sentences(text: str) -> list[str]:
+    return [p.strip() for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p.strip()]
+
+
+def chunk_body(body: str) -> list[list[str]]:
+    """Paragrafi -> sotto-chunk sotto MAX_CHUNK_CHARS (come nel podcast on demand)."""
+    paragraphs: list[list[str]] = []
+    for para in (p.strip() for p in re.split(r"\n\s*\n", body)):
+        if not para:
+            continue
+        para = " ".join(para.split())
+        if len(para) <= MAX_CHUNK_CHARS:
+            paragraphs.append([para])
+            continue
+        sub: list[str] = []
+        buf = ""
+        for sent in split_sentences(para):
+            candidate = f"{buf} {sent}".strip()
+            if buf and len(candidate) > MAX_CHUNK_CHARS:
+                sub.append(buf)
+                buf = sent
+            else:
+                buf = candidate
+        if buf:
+            sub.append(buf)
+        paragraphs.append(sub or [para])
+    return paragraphs
+
+
+def verifica(ep_dir: Path, config: dict[str, Any]) -> tuple[dict[str, Any], str, dict[str, Any], str]:
+    """Controlli deterministici. Solleva ErroreVerifica con tutti i problemi trovati."""
+    problemi: list[str] = []
+    data = ep_dir.name
+    if not DATA_RE.match(data):
+        raise ErroreVerifica(f"La cartella deve chiamarsi AAAA-MM-GG, trovato: {data}")
+
+    for nome in ("script.md", "shownotes.md", "notizie.yaml", "brief.md"):
+        if not (ep_dir / nome).is_file():
+            problemi.append(f"manca {nome}")
+    if problemi:
+        raise ErroreVerifica("; ".join(problemi))
+
+    post = frontmatter.load(str(ep_dir / "script.md"))
+    meta, body = dict(post.metadata), post.content
+    for campo in ("titolo", "descrizione", "data"):
+        if not str(meta.get(campo, "")).strip():
+            problemi.append(f"front-matter: campo '{campo}' mancante")
+    if str(meta.get("data", "")) != data:
+        problemi.append(f"front-matter: data '{meta.get('data')}' diversa dalla cartella '{data}'")
+
+    ep_cfg = config.get("episodio", {})
+    n_parole = len(re.findall(r"\w+", body))
+    pmin, pmax = int(ep_cfg.get("parole_min", 750)), int(ep_cfg.get("parole_max", 3100))
+    if not pmin <= n_parole <= pmax:
+        problemi.append(f"corpo di {n_parole} parole: deve stare tra {pmin} e {pmax} (5-20 minuti)")
+
+    for i, riga in enumerate(body.splitlines(), 1):
+        s = riga.strip()
+        if s.startswith(("#", "- ", "* ", "> ", "```")) or re.match(r"^\d+\.\s", s) or "**" in s:
+            problemi.append(f"riga {i}: markdown nel corpo ({s[:40]!r}); il corpo deve essere testo piano")
+        if re.search(r"https?://", s):
+            problemi.append(f"riga {i}: URL nel corpo; gli URL vanno nelle show notes")
+
+    notizie = load_yaml(ep_dir / "notizie.yaml")
+    for campo in ("periodo_dal", "periodo_al", "approfondimenti", "rassegna"):
+        if campo not in notizie:
+            problemi.append(f"notizie.yaml: campo '{campo}' mancante")
+    n_appr = len(notizie.get("approfondimenti") or [])
+    if n_appr > int(ep_cfg.get("max_approfondimenti", 3)):
+        problemi.append(f"notizie.yaml: {n_appr} approfondimenti, massimo {ep_cfg.get('max_approfondimenti', 3)}")
+
+    shownotes = (ep_dir / "shownotes.md").read_text(encoding="utf-8")
+    if not re.search(r"https?://", shownotes):
+        problemi.append("shownotes.md senza link alle fonti")
+
+    if problemi:
+        raise ErroreVerifica("\n  - " + "\n  - ".join(problemi))
+    logger.info("Verifica superata: %d parole (~%.0f min), %d approfondimenti",
+                n_parole, n_parole / 157, n_appr)
+    return meta, body, notizie, shownotes
+
+
+def aggiorna_storico(config: dict[str, Any], data: str, titolo: str, notizie: dict[str, Any]) -> None:
+    path = ROOT / "storico.yaml"
+    storico = load_yaml(path)
+    puntate = [p for p in (storico.get("puntate") or []) if str(p.get("data")) != data]
+    puntate.append({
+        "data": data,
+        "titolo": titolo,
+        "periodo_dal": str(notizie.get("periodo_dal", "")),
+        "periodo_al": str(notizie.get("periodo_al", "")),
+        "approfondimenti": notizie.get("approfondimenti") or [],
+        "rassegna": notizie.get("rassegna") or [],
+    })
+    puntate.sort(key=lambda p: str(p.get("data")))
+    puntate = puntate[-int(config.get("feed", {}).get("storico_max_puntate", 60)):]
+    ultima = puntate[-1]
+    out = {
+        "ultima_puntata": {"data": ultima["data"], "periodo_al": ultima["periodo_al"]},
+        "puntate": puntate,
+    }
+    with path.open("w", encoding="utf-8") as f:
+        f.write("# Aggiornato da pipeline/produce.py: non modificare a mano.\n")
+        yaml.safe_dump(out, f, allow_unicode=True, sort_keys=False, width=110)
+    logger.info("storico.yaml aggiornato (ultima puntata: %s)", data)
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv if not a.startswith("--")]
+    solo_verifica = "--verifica" in argv
+    if len(args) != 1:
+        logger.error("Uso: python pipeline/produce.py puntate/AAAA-MM-GG [--verifica]")
+        return 2
+    ep_dir = Path(args[0])
+    ep_dir = ep_dir if ep_dir.is_absolute() else (ROOT / ep_dir)
+    ep_dir = ep_dir.resolve()
+    if not ep_dir.is_dir():
+        logger.error("Cartella puntata non trovata: %s", ep_dir)
+        return 2
+
+    config = load_yaml(ROOT / "config.yaml")
+    try:
+        meta, body, notizie, shownotes = verifica(ep_dir, config)
+    except ErroreVerifica as exc:
+        logger.error("Verifica NON superata: %s", exc)
+        return 1
+    if solo_verifica:
+        return 0
+
+    from assemble import assemble_episode  # noqa: E402  (import pesanti solo qui)
+    from feed import generate_feed, shownotes_to_html, upsert_episode  # noqa: E402
+    from tts import get_engine  # noqa: E402
+
+    data = ep_dir.name
+    pod = config.get("podcast", {})
+    titolo = str(meta["titolo"])
+    pronunce = {str(k): str(v) for k, v in load_yaml(ROOT / "pronunce.yaml").items()}
+    paragraphs = chunk_body(apply_pronunce(body, pronunce))
+    logger.info("Puntata '%s': %d paragrafi, %d chunk", titolo, len(paragraphs),
+                sum(len(p) for p in paragraphs))
+
+    engine = get_engine(config)
+    cache_dir = ep_dir / ".tts_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    wav_paragraphs: list[list[Path]] = []
+    total = sum(len(p) for p in paragraphs)
+    done = 0
+    for pi, sub_chunks in enumerate(paragraphs):
+        wavs = []
+        for si, text in enumerate(sub_chunks):
+            done += 1
+            out = cache_dir / f"par{pi:03d}_sub{si:02d}.wav"
+            if not (out.exists() and out.stat().st_size > 0):
+                engine.synthesize(text, out)
+            if done % 20 == 0 or done == total:
+                logger.info("TTS: %d/%d chunk", done, total)
+            wavs.append(out)
+        wav_paragraphs.append(wavs)
+
+    nome_file = f"{pod.get('prefisso_file', 'il-punto-ai')}-{data}.mp3"
+    out_mp3 = DOCS / "episodes" / nome_file
+    assemble_episode(wav_paragraphs, out_mp3, config, {
+        "titolo": titolo,
+        "album": pod.get("titolo", ""),
+        "artista": pod.get("autore", ""),
+        "anno": data[:4],
+        "descrizione": str(meta.get("descrizione", "")),
+    })
+
+    from pydub import AudioSegment
+    durata_sec = len(AudioSegment.from_file(str(out_mp3))) / 1000.0
+    dimensione = out_mp3.stat().st_size
+    if durata_sec > 21 * 60:
+        logger.warning("Durata %.1f min oltre i 20 minuti previsti", durata_sec / 60)
+
+    upsert_episode(DOCS, {
+        "guid": f"{pod.get('prefisso_file', 'il-punto-ai')}-{data}",
+        "titolo": titolo,
+        "descrizione": str(meta.get("descrizione", "")),
+        "data": data,
+        "pubblicato": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "durata": round(durata_sec, 1),
+        "dimensione": dimensione,
+        "file": nome_file,
+        "shownotes_html": shownotes_to_html(shownotes),
+    }, retention=int(config.get("feed", {}).get("retention_episodi", 30)))
+    generate_feed(config, DOCS)
+    aggiorna_storico(config, data, titolo, notizie)
+
+    logger.info("=== FATTO === %s  durata %.1f min  %.1f MB", out_mp3.relative_to(ROOT),
+                durata_sec / 60, dimensione / (1024 * 1024))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        logger.warning("Interrotto: i chunk già generati restano in .tts_cache, ri-esegui per riprendere.")
+        raise SystemExit(130)

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Il punto sull'AI</title>
+    <description>Lunedì, mercoledì e venerdì le novità più importanti dell'intelligenza artificiale: il quadro per capire cosa cambia, vantaggi e rischi, e i dettagli tecnici per chi costruisce soluzioni di AI generativa.</description>
+    <link>https://raffaele240695.github.io/punto-ai-feed</link>
+    <language>it</language>
+    <itunes:author>Note di AI</itunes:author>
+    <itunes:summary>Lunedì, mercoledì e venerdì le novità più importanti dell'intelligenza artificiale: il quadro per capire cosa cambia, vantaggi e rischi, e i dettagli tecnici per chi costruisce soluzioni di AI generativa.</itunes:summary>
+    <itunes:owner>
+      <itunes:name>Note di AI</itunes:name>
+    </itunes:owner>
+    <itunes:image href="https://raffaele240695.github.io/punto-ai-feed/cover.jpg"/>
+    <itunes:category text="Technology"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+
+  </channel>
+</rss>

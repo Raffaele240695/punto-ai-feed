@@ -1,0 +1,35 @@
+podcast:
+  # VINCOLO ANONIMATO: nessun dato personale qui. 'autore' finisce nel feed
+  # pubblico (itunes:author), nei tag ID3 e sulla cover: solo pseudonimo neutro.
+  titolo: "Il punto sull'AI"
+  autore: "Note di AI"
+  descrizione: >-
+    Lunedì, mercoledì e venerdì le novità più importanti dell'intelligenza
+    artificiale: il quadro per capire cosa cambia, vantaggi e rischi, e i dettagli
+    tecnici per chi costruisce soluzioni di AI generativa.
+  base_url: "https://raffaele240695.github.io/punto-ai-feed"
+  cover: "docs/cover.jpg"
+  prefisso_file: "il-punto-ai"
+
+episodio:
+  # 5-20 minuti. Le puntate esistenti misurano circa 155-160 parole al minuto.
+  parole_min: 750
+  parole_max: 3100
+  max_approfondimenti: 3
+
+tts:
+  engine: "kokoro"
+  kokoro:
+    lang_code: "i"
+    voice: "if_sara"     # stessa voce approvata per il podcast on demand
+    speed: 1.0
+
+audio:
+  pausa_tra_paragrafi_ms: 500
+  pausa_tra_frasi_ms: 200
+  bitrate: "64k"         # mono, parlato: circa 0,5 MB al minuto
+  loudness_lufs: -16
+
+feed:
+  retention_episodi: 30  # circa 10 settimane a 3 puntate/settimana
+  storico_max_puntate: 60
