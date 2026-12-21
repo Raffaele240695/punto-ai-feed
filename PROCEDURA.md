@@ -79,6 +79,8 @@ Regola d'oro: nello script entra **solo** ciò che è nel brief con fonte.
 
 Segui **esattamente** `REGOLE-SCRITTURA.md`: struttura, due livelli per ogni approfondimento, stile, regole TTS,
 formato del file. Scrivi pensando che il testo verrà letto ad alta voce.
+Attenzione alla sezione 5.1: chi ascolta non conosce, o non ricorda, i concetti tecnici. Ogni concetto tecnico va
+spiegato alla prima occorrenza con parole semplici e un'immagine concreta, anche se spiegato in puntate precedenti.
 
 ## Passo 5 — Revisione e file accessori
 
@@ -86,6 +88,10 @@ formato del file. Scrivi pensando che il testo verrà letto ad alta voce.
    i punti passano.
 2. Scrivi `puntate/$DATA/shownotes.md` e `puntate/$DATA/notizie.yaml` (formati in `REGOLE-SCRITTURA.md`).
 3. `.venv/bin/python pipeline/produce.py puntate/$DATA --verifica`. Se segnala problemi, correggi e ripeti.
+4. Pronuncia: la verifica elenca anche le "parole da controllare" (sembrano inglesi e non hanno una pronuncia
+   registrata). Valutale una per una secondo la sezione 6 di `REGOLE-SCRITTURA.md` e aggiungi quelle che la voce
+   sbaglierebbe a `puntate/$DATA/pronunce.yaml`. Se `espeak-ng` è già installato, puoi controllare la grafia con
+   `espeak-ng -v it -q -x "<grafia>"`. Poi ripeti la verifica. È un avviso, non blocca la pubblicazione.
 
 ## Passo 6 — Audio e feed
 

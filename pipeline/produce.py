@@ -45,10 +45,60 @@ def load_yaml(path: Path) -> dict[str, Any]:
 
 
 def apply_pronunce(text: str, pronunce: dict[str, str]) -> str:
-    """Sostituisce solo parole intere, case-sensitive per le sigle."""
-    for src, dst in pronunce.items():
-        text = re.sub(rf"(?<!\w){re.escape(src)}(?!\w)", dst, text)
-    return text
+    """Sostituisce solo parole intere, in un solo passaggio, dalle voci più lunghe alle più corte.
+
+    Le voci scritte tutte in minuscolo valgono anche con l'iniziale maiuscola o tutte maiuscole
+    ("chip" copre "Chip"); le altre (sigle, nomi propri) sono case-sensitive.
+    """
+    if not pronunce:
+        return text
+    esatte = {k: v for k, v in pronunce.items() if k != k.lower()}
+    libere = {k: v for k, v in pronunce.items() if k == k.lower()}
+    chiavi = sorted(pronunce, key=len, reverse=True)
+    pattern = re.compile(
+        r"(?<!\w)(" + "|".join(re.escape(k) if k in esatte else "(?i:" + re.escape(k) + ")" for k in chiavi) + r")(?!\w)"
+    )
+
+    def sostituisci(m: re.Match[str]) -> str:
+        parola = m.group(0)
+        if parola in esatte:
+            return esatte[parola]
+        return libere.get(parola.lower(), parola)
+
+    return pattern.sub(sostituisci, text)
+
+
+def carica_pronunce(ep_dir: Path) -> dict[str, str]:
+    """Dizionario generale + voci della puntata (puntate/<DATA>/pronunce.yaml), che prevalgono."""
+    pronunce = {str(k): str(v) for k, v in load_yaml(ROOT / "pronunce.yaml").items()}
+    pronunce.update({str(k): str(v) for k, v in load_yaml(ep_dir / "pronunce.yaml").items()})
+    return pronunce
+
+
+# Parole che "sembrano inglesi": grafie rare in italiano. Euristica: solo un avviso, mai un blocco.
+# Le sigle tutte maiuscole sono escluse: la voce le compita lettera per lettera, di solito bene.
+INGLESE_RE = re.compile(r"[kwyjx]|sh|th|ee|(?<!cent)oo|ou|ck|ph|igh|ght|ing$|[bcdfgkptvz]$", re.I)
+
+
+def parole_inglesi_scoperte(body: str, pronunce: dict[str, str]) -> list[str]:
+    testo = apply_pronunce(body, {k: " " for k in pronunce})  # toglie le parti già coperte
+    trovate: dict[str, int] = {}
+    for parola in re.findall(r"[^\W\d_]+(?!['’\w])", testo):
+        if len(parola) < 3 or parola.isupper() or parola.lower() in ITALIANE_OK:
+            continue
+        if re.fullmatch(r"[A-Za-z]+", parola) and INGLESE_RE.search(parola):
+            trovate[parola] = trovate.get(parola, 0) + 1
+    return sorted(trovate, key=lambda w: (-trovate[w], w.lower()))
+
+
+# Parole che la voce italiana legge già bene (verificate con espeak-ng).
+ITALIANE_OK = {
+    "taxi", "test", "ticket", "flash", "standby", "cloud", "kernel", "backend", "batch", "inkling", "duplex",
+    "flex", "export", "antitrust", "bench", "prompt", "token", "chatbot", "live", "google", "default", "team",
+    "input", "front", "end", "frontend", "app", "web", "post", "blog", "sport", "bit", "byte", "gigabyte",
+    "megabyte", "terabyte", "start", "top", "hosting", "self", "speech", "thinking", "android", "kimi", "grok",
+    "gemini", "mistral", "nvidia", "microsoft", "amazon", "vertex", "bedrock", "karpathy", "yoga", "jeans", "club",
+}
 
 
 def split_sentences(text: str) -> list[str]:
@@ -126,8 +176,24 @@ def verifica(ep_dir: Path, config: dict[str, Any]) -> tuple[dict[str, Any], str,
     if not re.search(r"https?://", shownotes):
         problemi.append("shownotes.md senza link alle fonti")
 
+    pron_ep = ep_dir / "pronunce.yaml"
+    if pron_ep.exists():
+        try:
+            dati = load_yaml(pron_ep)
+            if not isinstance(dati, dict) or not all(isinstance(v, str) for v in dati.values()):
+                problemi.append("pronunce.yaml della puntata: deve essere un elenco \"parola\": \"come si legge\"")
+        except yaml.YAMLError as e:
+            problemi.append(f"pronunce.yaml della puntata non valido: {e}")
+
     if problemi:
         raise ErroreVerifica("\n  - " + "\n  - ".join(problemi))
+
+    scoperte = parole_inglesi_scoperte(body, carica_pronunce(ep_dir))
+    if scoperte:
+        logger.warning(
+            "Pronuncia da controllare (%d parole che sembrano inglesi o sigle, senza voce in pronunce.yaml): %s. "
+            "Per ognuna: se la voce italiana la leggerebbe male, aggiungila a puntate/%s/pronunce.yaml.",
+            len(scoperte), ", ".join(scoperte), data)
     logger.info("Verifica superata: %d parole (~%.0f min), %d approfondimenti",
                 n_parole, n_parole / 157, n_appr)
     return meta, body, notizie, shownotes
@@ -187,7 +253,7 @@ def main(argv: list[str]) -> int:
     data = ep_dir.name
     pod = config.get("podcast", {})
     titolo = str(meta["titolo"])
-    pronunce = {str(k): str(v) for k, v in load_yaml(ROOT / "pronunce.yaml").items()}
+    pronunce = carica_pronunce(ep_dir)
     paragraphs = chunk_body(apply_pronunce(body, pronunce))
     logger.info("Puntata '%s': %d paragrafi, %d chunk", titolo, len(paragraphs),
                 sum(len(p) for p in paragraphs))
