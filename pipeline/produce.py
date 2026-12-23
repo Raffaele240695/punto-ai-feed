@@ -69,36 +69,53 @@ def apply_pronunce(text: str, pronunce: dict[str, str]) -> str:
 
 
 def carica_pronunce(ep_dir: Path) -> dict[str, str]:
-    """Dizionario generale + voci della puntata (puntate/<DATA>/pronunce.yaml), che prevalgono."""
-    pronunce = {str(k): str(v) for k, v in load_yaml(ROOT / "pronunce.yaml").items()}
-    pronunce.update({str(k): str(v) for k, v in load_yaml(ep_dir / "pronunce.yaml").items()})
+    """Dal meno al più autorevole: puntate precedenti, dizionario generale, puntata corrente.
+
+    Così ogni parola registrata in una puntata resta valida per tutte le successive.
+    """
+    pronunce: dict[str, str] = {}
+    precedenti = sorted(p for p in (ROOT / "puntate").glob("*/pronunce.yaml") if p.parent.name < ep_dir.name)
+    for f in (*precedenti, ROOT / "pronunce.yaml", ep_dir / "pronunce.yaml"):
+        pronunce.update({str(k): str(v) for k, v in load_yaml(f).items()})
     return pronunce
 
 
-# Parole che "sembrano inglesi": grafie rare in italiano. Euristica: solo un avviso, mai un blocco.
-# Le sigle tutte maiuscole sono escluse: la voce le compita lettera per lettera, di solito bene.
-INGLESE_RE = re.compile(r"[kwyjx]|sh|th|ee|(?<!cent)oo|ou|ck|ph|igh|ght|ing$|[bcdfgkptvz]$", re.I)
+NUMERO_RE = re.compile(
+    r"(?:cent|mil|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici"
+    r"|dicias?sette|diciotto|diciannove|vent|trent|quarant|cinquant|sessant|settant|ottant|novant|uno|un|la|a|i|o|e)+"
+)
 
 
-def parole_inglesi_scoperte(body: str, pronunce: dict[str, str]) -> list[str]:
-    testo = apply_pronunce(body, {k: " " for k in pronunce})  # toglie le parti già coperte
+def parole_da_registrare(body: str, pronunce: dict[str, str]) -> list[str]:
+    """Parole straniere e sigle dello script senza pronuncia registrata (bloccano la produzione).
+
+    Una parola è "straniera" se in inglese è più usata che in italiano, o se in italiano è sconosciuta
+    (dati di frequenza di wordfreq). Il confronto non dipende dalla grafia: trova anche "compliance" o "data".
+    """
+    from wordfreq import zipf_frequency  # noqa: E402
+
+    testo = apply_pronunce(body, {k: " " for k in pronunce})  # toglie le parti già registrate
     trovate: dict[str, int] = {}
     for parola in re.findall(r"[^\W\d_]+(?!['’\w])", testo):
-        if len(parola) < 3 or parola.isupper() or parola.lower() in ITALIANE_OK:
+        w = parola.lower()
+        if len(w) < 2 or w in LETTE_BENE or NUMERO_RE.fullmatch(w):
             continue
-        if re.fullmatch(r"[A-Za-z]+", parola) and INGLESE_RE.search(parola):
+        it, en = zipf_frequency(w, "it"), zipf_frequency(w, "en")
+        sigla = parola.isupper()
+        straniera = it < 5.5 and en > it - 0.3 and not (en == 0 and it > 0)
+        if sigla or straniera:
             trovate[parola] = trovate.get(parola, 0) + 1
-    return sorted(trovate, key=lambda w: (-trovate[w], w.lower()))
+    return sorted(trovate, key=lambda x: (-trovate[x], x.lower()))
 
 
-# Parole che la voce italiana legge già bene (verificate con espeak-ng).
-ITALIANE_OK = {
-    "taxi", "test", "ticket", "flash", "standby", "cloud", "kernel", "backend", "batch", "inkling", "duplex",
-    "flex", "export", "antitrust", "bench", "prompt", "token", "chatbot", "live", "google", "default", "team",
-    "input", "front", "end", "frontend", "app", "web", "post", "blog", "sport", "bit", "byte", "gigabyte",
-    "megabyte", "terabyte", "start", "top", "hosting", "self", "speech", "thinking", "android", "kimi", "grok",
-    "gemini", "mistral", "nvidia", "microsoft", "amazon", "vertex", "bedrock", "karpathy", "yoga", "jeans", "club",
-}
+# Parole italiane, o straniere che la voce italiana legge già bene: non vanno registrate.
+LETTE_BENE = set("""
+    agenda agentica agentico agentiche agentici antitrust audio camera data decide false idea indiana iran media
+    menu multimodali note partner pre produce sale zero test team top ticket yoga clip flash gemini google
+    hosting input kernel kimi live microsoft mistral nadella nano pro standby duplex amazon astra
+    backend bench default front end export android gigabyte ottimizzatori conversazionali app web blog post sport
+    ha ho hai hanno ce ne me te se re su va fa sta da di in con per
+""".split())
 
 
 def split_sentences(text: str) -> list[str]:
@@ -185,15 +202,16 @@ def verifica(ep_dir: Path, config: dict[str, Any]) -> tuple[dict[str, Any], str,
         except yaml.YAMLError as e:
             problemi.append(f"pronunce.yaml della puntata non valido: {e}")
 
+    if not any(p.startswith("pronunce.yaml") for p in problemi):
+        mancanti = parole_da_registrare(body, carica_pronunce(ep_dir))
+        if mancanti:
+            problemi.append(
+                f"{len(mancanti)} parole senza pronuncia registrata: {', '.join(mancanti)}. "
+                f"Aggiungile TUTTE a puntate/{data}/pronunce.yaml (passo 5 di PROCEDURA.md)")
+
     if problemi:
         raise ErroreVerifica("\n  - " + "\n  - ".join(problemi))
 
-    scoperte = parole_inglesi_scoperte(body, carica_pronunce(ep_dir))
-    if scoperte:
-        logger.warning(
-            "Pronuncia da controllare (%d parole che sembrano inglesi o sigle, senza voce in pronunce.yaml): %s. "
-            "Per ognuna: se la voce italiana la leggerebbe male, aggiungila a puntate/%s/pronunce.yaml.",
-            len(scoperte), ", ".join(scoperte), data)
     logger.info("Verifica superata: %d parole (~%.0f min), %d approfondimenti",
                 n_parole, n_parole / 157, n_appr)
     return meta, body, notizie, shownotes

@@ -103,9 +103,9 @@ Chi ascolta non conosce, o non ricorda, i concetti tecnici. Nominarli non basta:
   aziende, vanno in `puntate/AAAA-MM-GG/pronunce.yaml`, nello stesso formato: `"Swinnerton": "suìnnerton"`.
   Si scrivono come le leggerebbe un italiano: "c" + i/e per il suono "ci" ("cip"), "sh" per "sc" ("chesh"),
   "u" per w ("uèit"), "ai" per la i lunga inglese ("hai"), accento grave sulla sillaba tonica ("àutput").
-  `produce.py --verifica` elenca le parole che sembrano inglesi e non sono coperte. Per ognuna: se è un nome o una
-  parola che la voce italiana sbaglierebbe, si aggiunge; se si legge bene così com'è, si lascia.
-  Per controllare: `espeak-ng -v it -q -x "<grafia>"` mostra come la voce la leggerà (la voce usa espeak-ng).
+  A fine parola il suono "ci" si scrive "ch" ("bench"), mai "c", che suona "k" ("bènc" diventa "benk").
+  `produce.py --verifica` elenca le parole inglesi e le sigle non registrate e **blocca** finché non lo sono tutte.
+  `pipeline/pronuncia.py` confronta il suono inglese vero con quello che dirà la voce (vedi passo 5 di PROCEDURA.md).
 
 ## 7. Formato dei file
 
@@ -125,7 +125,7 @@ data: "AAAA-MM-GG"
 
 Esempio di titolo: "Lunedì 21 dicembre: GPT-Live 1.2, DeepSeek V4.1 e il codice di condotta UE".
 
-`puntate/AAAA-MM-GG/pronunce.yaml` (facoltativo): pronunce delle parole nuove della puntata, vedi sezione 6.
+`puntate/AAAA-MM-GG/pronunce.yaml`: pronunce delle parole nuove della puntata, vedi sezione 6.
 
 `puntate/AAAA-MM-GG/shownotes.md`: riassunto (max 120 parole), sezione "Approfondimenti" con le fonti di ciascuno,
 sezione "Rassegna" con un link per notizia, glossario dei termini introdotti (termine: definizione in una riga).
@@ -165,5 +165,5 @@ rassegna:
 13. Corpo solo testo piano a paragrafi, senza markdown?
 14. Nessun dato personale, nessun riferimento a chi ascolta come persona specifica?
 15. Lettura mentale ad alta voce: passaggi innaturali o ambigui all'ascolto? → riscrivere.
-16. Le parole segnalate da `--verifica` come "pronuncia da controllare" sono state valutate una per una, e quelle
-    che la voce italiana sbaglierebbe sono in `puntate/AAAA-MM-GG/pronunce.yaml`?
+16. Tutte le parole inglesi e le sigle hanno una pronuncia registrata, e il confronto di `pipeline/pronuncia.py` è stato
+    letto riga per riga?

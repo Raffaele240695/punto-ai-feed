@@ -18,11 +18,14 @@ episodio:
   max_approfondimenti: 3
 
 tts:
-  engine: "kokoro"
+  engine: "kokoro"       # "kokoro" oppure "pocket" (Pocket TTS di Kyutai)
   kokoro:
     lang_code: "i"
     voice: "if_sara"     # stessa voce approvata per il podcast on demand
     speed: 1.0
+  pocket:
+    language: "italian"
+    voice: "giovanni"
 
 audio:
   pausa_tra_paragrafi_ms: 500

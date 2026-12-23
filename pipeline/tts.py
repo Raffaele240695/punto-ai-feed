@@ -106,6 +106,26 @@ class KokoroEngine:
         self._sf.write(str(out_wav), self._np.concatenate(chunks), 24000)
 
 
+class PocketEngine:
+    """Motore Pocket TTS di Kyutai (CPU, voci italiane). Pesi CC BY 4.0: serve l'attribuzione nel feed."""
+
+    def __init__(self, language: str, voice: str) -> None:
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+        from pocket_tts import TTSModel  # type: ignore
+
+        self._sf = __import__("soundfile")
+        logger.info("Inizializzo PocketEngine (lingua=%s, voce=%s)", language, voice)
+        self.model = TTSModel.load_model(language=language)
+        self.state = self.model.get_state_for_audio_prompt(voice)
+
+    def synthesize(self, text: str, out_wav: Path) -> None:
+        audio = self.model.generate_audio(self.state, text).numpy()
+        if not len(audio):
+            raise RuntimeError(f"Nessun audio prodotto per il testo: {text[:60]!r}...")
+        out_wav.parent.mkdir(parents=True, exist_ok=True)
+        self._sf.write(str(out_wav), audio, self.model.sample_rate)
+
+
 def get_engine(config: dict[str, Any]) -> TTSEngine:
     """Factory: costruisce il motore TTS in base a config['tts']['engine']."""
     tts_cfg = config.get("tts", {})
@@ -119,9 +139,13 @@ def get_engine(config: dict[str, Any]) -> TTSEngine:
             speed=float(k.get("speed", 1.0)),
         )
 
+    if engine == "pocket":
+        k = tts_cfg.get("pocket", {})
+        return PocketEngine(language=k.get("language", "italian"), voice=k.get("voice", "giovanni"))
+
     raise NotImplementedError(
         f"Engine TTS '{engine}' non ancora implementato. "
-        "Per l'MVP è supportato solo 'kokoro'. "
+        "Sono supportati 'kokoro' e 'pocket'. "
         "Engine futuri (qwen3, fish, elevenlabs) vanno aggiunti qui dietro "
         "l'interfaccia TTSEngine, senza modificare il resto della pipeline."
     )

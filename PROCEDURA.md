@@ -88,10 +88,15 @@ spiegato alla prima occorrenza con parole semplici e un'immagine concreta, anche
    i punti passano.
 2. Scrivi `puntate/$DATA/shownotes.md` e `puntate/$DATA/notizie.yaml` (formati in `REGOLE-SCRITTURA.md`).
 3. `.venv/bin/python pipeline/produce.py puntate/$DATA --verifica`. Se segnala problemi, correggi e ripeti.
-4. Pronuncia: la verifica elenca anche le "parole da controllare" (sembrano inglesi e non hanno una pronuncia
-   registrata). Valutale una per una secondo la sezione 6 di `REGOLE-SCRITTURA.md` e aggiungi quelle che la voce
-   sbaglierebbe a `puntate/$DATA/pronunce.yaml`. Se `espeak-ng` è già installato, puoi controllare la grafia con
-   `espeak-ng -v it -q -x "<grafia>"`. Poi ripeti la verifica. È un avviso, non blocca la pubblicazione.
+4. **Registrazione delle pronunce (obbligatoria, prima dell'audio).** La verifica elenca tutte le parole inglesi e le
+   sigle dello script senza pronuncia registrata, e **non passa** finché ne resta una. Attendi la fine di
+   `setup.sh tts` (installa `espeak-ng`), poi:
+   - scrivi ogni parola dell'elenco in `puntate/$DATA/pronunce.yaml` con la grafia che fa dire alla voce italiana il
+     suono inglese (regole nella sezione 6 di `REGOLE-SCRITTURA.md`). Se la voce la legge già bene, registrala
+     identica: `"Kimi": "Kimi"`;
+   - esegui `.venv/bin/python pipeline/pronuncia.py puntate/$DATA`: mostra, per ogni parola, il suono inglese vero e
+     quello che dirà la voce. Confrontali uno per uno e correggi le grafie che non si assomigliano;
+   - rilancia la verifica. Le parole registrate valgono anche per tutte le puntate successive.
 
 ## Passo 6 — Audio e feed
 

@@ -32,7 +32,7 @@ fase_base() {
     fi
   fi
   .venv/bin/python -m pip install -q --upgrade pip
-  .venv/bin/python -m pip install -q "PyYAML==6.0.3" "python-frontmatter==1.3.0"
+  .venv/bin/python -m pip install -q "PyYAML==6.0.3" "python-frontmatter==1.3.0" "wordfreq==3.1.1"
 }
 
 fase_tts() {
