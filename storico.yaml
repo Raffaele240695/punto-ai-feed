@@ -1,7 +1,7 @@
 # Aggiornato da pipeline/produce.py: non modificare a mano.
 ultima_puntata:
-  data: '2026-12-21'
-  periodo_al: '2026-12-20T23:28:00+00:00'
+  data: '2026-12-23'
+  periodo_al: '2026-12-23T05:09:00+00:00'
 puntate:
 - data: '2026-12-21'
   titolo: 'Lunedì 21 dicembre: GPT Live 1.2 con video, Gemini Helium e Mistral 5'
@@ -33,3 +33,31 @@ puntate:
     url: https://the-decoder.com/tech-companies-are-using-terms-of-service-to-block-independent-ai-tests/
   - titolo: 'API Claude: certificati TLS con chiavi P-384'
     url: https://platform.claude.com/docs/en/release-notes/api
+- data: '2026-12-23'
+  titolo: 'Mercoledì 23 dicembre: Claude cinque punto sei, GPT sei punto due Cyber e Kimi K tre punto due Flash'
+  periodo_dal: '2026-12-20T23:28:00+00:00'
+  periodo_al: '2026-12-23T05:09:00+00:00'
+  approfondimenti:
+  - titolo: Anthropic rilascia Claude Opus 5.6 e Sonnet 5.6
+    url: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+  - titolo: OpenAI presenta GPT-6.2 Cyber per i professionisti della sicurezza
+    url: https://openai.com/index/introducing-gpt-6-2-cyber
+  - titolo: Moonshot lancia Kimi K3.2 Flash
+    url: https://the-decoder.com/moonshots-kimi-k3-2-flash-matches-pro-in-benchmarks-but-burns-through-far-more-tokens/
+  rassegna:
+  - titolo: OpenAI Voyager e GPT-Ada
+    url: https://openai.com/index/voyager
+  - titolo: Meta Muse Network
+    url: https://the-decoder.com/your-meta-muse-ai-agent-can-now-talk-directly-to-your-friends-agents-to-sort-out-plans/
+  - titolo: Skill malevole su skills.sh
+    url: https://the-decoder.com/around-9100-malicious-skills-trick-ai-agents-into-installing-malware/
+  - titolo: Il Congresso USA approva nuovi controlli sui chip
+    url: https://www.theverge.com/policy/1060680/congress-chip-export-controls-nvidia
+  - titolo: Mistral Discovery
+    url: https://mistral.ai/news/mistral-discovery/
+  - titolo: Devin arriva su iPhone e iPad
+    url: https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/
+  - titolo: OpenAI e il modello sperimentale EIM1
+    url: https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift
+  - titolo: 'Anthropic: gli agenti fanno metà della ricerca interna'
+    url: https://the-decoder.com/anthropic-says-ai-agents-now-handle-roughly-half-of-its-ai-research-work/
