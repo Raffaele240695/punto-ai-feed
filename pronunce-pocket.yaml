@@ -1,0 +1,19 @@
+# Correzioni al dizionario generale per la voce Pocket TTS (tts.engine: pocket): legge le grafie a modo suo.
+# Scelte facendo leggere più grafie alla voce e trascrivendole con un riconoscitore vocale (dicembre 2026).
+# Parola identica = la voce la dice meglio senza modifiche.
+"OpenAI": "open èi ài"
+"The Verge": "de vèrdg"
+"The Decoder": "de decòder"
+"machine learning": "mascin lérning"
+"DeepSeek": "Deep Seek"
+"Hugging Face": "hàghing fèis"
+"Simon Willison": "Simon Willison"
+"Financial Times": "Financial Times"
+"TechCrunch": "Tek Cranch"
+"fine-tuning": "fine-tuning"
+"fine tuning": "fine tuning"
+"Anthropic": "Anthropic"
+"effort": "èfort"
+"Sonnet": "Sonnet"
+"privacy": "privacy"
+"Nvidia": "Nvidia"

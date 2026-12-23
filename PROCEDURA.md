@@ -26,7 +26,7 @@ con una rassegna e al massimo 3 approfondimenti, ognuno con il quadro (vantaggi 
 3. Identità git neutra (obbligatoria):
    `git config user.name "Note di AI"` e `git config user.email "278797938+Raffaele240695@users.noreply.github.com"`.
 4. `bash setup.sh base` (pochi secondi).
-5. Avvia **in background** `bash setup.sh tts` (qualche minuto: espeak-ng, ffmpeg, torch, Kokoro, prova della voce).
+5. Avvia **in background** `bash setup.sh tts` (qualche minuto: espeak-ng, ffmpeg, torch, voce, prova della voce).
    Prosegui con i passi successivi mentre gira. L'esito sarà in `.setup-tts.ok` oppure `.setup-tts.err`.
 6. `mkdir -p puntate/$DATA`.
 
@@ -91,18 +91,25 @@ spiegato alla prima occorrenza con parole semplici e un'immagine concreta, anche
 4. **Registrazione delle pronunce (obbligatoria, prima dell'audio).** La verifica elenca tutte le parole inglesi e le
    sigle dello script senza pronuncia registrata, e **non passa** finché ne resta una. Attendi la fine di
    `setup.sh tts` (installa `espeak-ng`), poi:
-   - scrivi ogni parola dell'elenco in `puntate/$DATA/pronunce.yaml` con la grafia che fa dire alla voce italiana il
-     suono inglese (regole nella sezione 6 di `REGOLE-SCRITTURA.md`). Se la voce la legge già bene, registrala
-     identica: `"Kimi": "Kimi"`;
-   - esegui `.venv/bin/python pipeline/pronuncia.py puntate/$DATA`: mostra, per ogni parola, il suono inglese vero e
-     quello che dirà la voce. Confrontali uno per uno e correggi le grafie che non si assomigliano;
+   - scrivi `puntate/$DATA/grafie.yaml` con ogni parola dell'elenco e una o due grafie che facciano dire alla voce il
+     suono inglese (regole nella sezione 6 di `REGOLE-SCRITTURA.md`): `"DeepSeek": ["dip sik", "Dip Siik"]`.
+     Non serve aggiungere la parola originale: viene provata da sola;
+   - lancia **in background** `.venv/bin/python pipeline/prova_pronunce.py puntate/$DATA > .setup-pronunce.log 2>&1`.
+     La voce del podcast legge ogni grafia, un riconoscitore vocale la trascrive e la migliore finisce in
+     `puntate/$DATA/pronunce.yaml`. Attendi la riga "FINE prova pronunce" (qualche minuto). Se si interrompe,
+     rilancialo: riprende da dove era;
+   - se fallisce due volte, non bloccare la puntata: scrivi tu le grafie in `puntate/$DATA/pronunce.yaml`
+     (`"parola": "grafia"`) e segnalalo nel rapporto finale;
    - rilancia la verifica. Le parole registrate valgono anche per tutte le puntate successive.
 
 ## Passo 6 — Audio e feed
 
 1. Attendi la fine di `setup.sh tts`. Se c'è `.setup-tts.err`, leggi `.setup-tts.log` e rilancia una volta
    `bash setup.sh tts`. Se fallisce ancora: **non pubblicare**, vai al rapporto finale.
-2. `.venv/bin/python pipeline/produce.py puntate/$DATA`. Produce l'mp3 in `docs/episodes/`, aggiorna `docs/feed.xml`,
+2. Lancia **in background** `.venv/bin/python pipeline/produce.py puntate/$DATA > .setup-audio.log 2>&1`: può superare i
+   10 minuti, il limite di un singolo comando. Attendi la riga "=== FATTO ===". Se si interrompe, rilancialo: i pezzi
+   già generati restano in `.tts_cache`. Se però hai cambiato lo script o le pronunce, cancella prima
+   `puntate/$DATA/.tts_cache`. Produce l'mp3 in `docs/episodes/`, aggiorna `docs/feed.xml`,
    `docs/episodes.yaml` (con retention) e `storico.yaml`. Se fallisce: non pubblicare, rapporto finale.
 
 ## Passo 7 — Pubblicazione

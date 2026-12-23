@@ -12,3 +12,5 @@ wordfreq==3.1.1
 # Pocket TTS (motore alternativo): tokenizers 1.0 è incompatibile con pocket-tts 4.0.1.
 pocket-tts==4.0.1
 tokenizers==0.23.3
+# Riconoscitore vocale locale per prova_pronunce.py.
+faster-whisper==1.2.1

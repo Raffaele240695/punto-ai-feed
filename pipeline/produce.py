@@ -71,11 +71,13 @@ def apply_pronunce(text: str, pronunce: dict[str, str]) -> str:
 def carica_pronunce(ep_dir: Path) -> dict[str, str]:
     """Dal meno al più autorevole: puntate precedenti, dizionario generale, puntata corrente.
 
-    Così ogni parola registrata in una puntata resta valida per tutte le successive.
+    Così ogni parola registrata in una puntata resta valida per tutte le successive. Le voci diverse da kokoro
+    leggono le grafie a modo loro: pronunce-<motore>.yaml corregge il dizionario generale per quella voce.
     """
+    motore = load_yaml(ROOT / "config.yaml").get("tts", {}).get("engine", "kokoro")
     pronunce: dict[str, str] = {}
     precedenti = sorted(p for p in (ROOT / "puntate").glob("*/pronunce.yaml") if p.parent.name < ep_dir.name)
-    for f in (*precedenti, ROOT / "pronunce.yaml", ep_dir / "pronunce.yaml"):
+    for f in (*precedenti, ROOT / "pronunce.yaml", ROOT / f"pronunce-{motore}.yaml", ep_dir / "pronunce.yaml"):
         pronunce.update({str(k): str(v) for k, v in load_yaml(f).items()})
     return pronunce
 
@@ -207,7 +209,7 @@ def verifica(ep_dir: Path, config: dict[str, Any]) -> tuple[dict[str, Any], str,
         if mancanti:
             problemi.append(
                 f"{len(mancanti)} parole senza pronuncia registrata: {', '.join(mancanti)}. "
-                f"Aggiungile TUTTE a puntate/{data}/pronunce.yaml (passo 5 di PROCEDURA.md)")
+                f"Registrale TUTTE in puntate/{data}/pronunce.yaml (passo 5 di PROCEDURA.md)")
 
     if problemi:
         raise ErroreVerifica("\n  - " + "\n  - ".join(problemi))

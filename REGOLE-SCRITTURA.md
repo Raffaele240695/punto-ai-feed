@@ -105,7 +105,7 @@ Chi ascolta non conosce, o non ricorda, i concetti tecnici. Nominarli non basta:
   "u" per w ("uèit"), "ai" per la i lunga inglese ("hai"), accento grave sulla sillaba tonica ("àutput").
   A fine parola il suono "ci" si scrive "ch" ("bench"), mai "c", che suona "k" ("bènc" diventa "benk").
   `produce.py --verifica` elenca le parole inglesi e le sigle non registrate e **blocca** finché non lo sono tutte.
-  `pipeline/pronuncia.py` confronta il suono inglese vero con quello che dirà la voce (vedi passo 5 di PROCEDURA.md).
+  La grafia giusta si sceglie facendola leggere alla voce, con `pipeline/prova_pronunce.py` (passo 5 di PROCEDURA.md).
 
 ## 7. Formato dei file
 
@@ -165,5 +165,4 @@ rassegna:
 13. Corpo solo testo piano a paragrafi, senza markdown?
 14. Nessun dato personale, nessun riferimento a chi ascolta come persona specifica?
 15. Lettura mentale ad alta voce: passaggi innaturali o ambigui all'ascolto? → riscrivere.
-16. Tutte le parole inglesi e le sigle hanno una pronuncia registrata, e il confronto di `pipeline/pronuncia.py` è stato
-    letto riga per riga?
+16. Tutte le parole inglesi e le sigle hanno una pronuncia registrata, scelta con `pipeline/prova_pronunce.py`?

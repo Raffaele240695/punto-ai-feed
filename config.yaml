@@ -6,7 +6,8 @@ podcast:
   descrizione: >-
     Lunedì, mercoledì e venerdì le novità più importanti dell'intelligenza
     artificiale: il quadro per capire cosa cambia, vantaggi e rischi, e i dettagli
-    tecnici per chi costruisce soluzioni di AI generativa.
+    tecnici per chi costruisce soluzioni di AI generativa. Voce sintetica: Pocket TTS
+    di Kyutai (licenza CC BY 4.0).
   base_url: "https://raffaele240695.github.io/punto-ai-feed"
   cover: "docs/cover.jpg"
   prefisso_file: "il-punto-ai"
@@ -18,13 +19,13 @@ episodio:
   max_approfondimenti: 3
 
 tts:
-  engine: "kokoro"       # "kokoro" oppure "pocket" (Pocket TTS di Kyutai)
+  engine: "pocket"       # "kokoro" oppure "pocket" (Pocket TTS di Kyutai)
   kokoro:
     lang_code: "i"
     voice: "if_sara"     # stessa voce approvata per il podcast on demand
     speed: 1.0
   pocket:
-    language: "italian"
+    language: "italian_24l"  # modello grande (anteprima)
     voice: "giovanni"
 
 audio:
