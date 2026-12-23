@@ -13,13 +13,14 @@ podcast:
   prefisso_file: "il-punto-ai"
 
 episodio:
-  # 5-20 minuti. Le puntate esistenti misurano circa 155-160 parole al minuto.
+  # 5-20 minuti. Le puntate esistenti misurano circa 142 parole al minuto (voce Pocket).
   parole_min: 750
-  parole_max: 3100
+  parole_max: 2800
   max_approfondimenti: 3
 
 tts:
   engine: "pocket"       # "kokoro" oppure "pocket" (Pocket TTS di Kyutai)
+  processi: 4            # sintesi in parallelo (la macchina cloud ha 4 core)
   kokoro:
     lang_code: "i"
     voice: "if_sara"     # stessa voce approvata per il podcast on demand

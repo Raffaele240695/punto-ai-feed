@@ -43,7 +43,11 @@ def save_episodes(docs: Path, episodi: list[dict[str, Any]]) -> None:
 def upsert_episode(docs: Path, meta: dict[str, Any], retention: int) -> list[str]:
     """Inserisce/aggiorna l'episodio (per guid), applica la retention e
     cancella gli mp3 usciti dal feed. Ritorna i file rimossi."""
-    episodi = [e for e in load_episodes(docs) if e.get("guid") != meta["guid"]]
+    esistenti = load_episodes(docs)
+    for e in esistenti:  # puntata rigenerata: conserva la data di pubblicazione originale
+        if e.get("guid") == meta["guid"] and e.get("pubblicato"):
+            meta = {**meta, "pubblicato": e["pubblicato"]}
+    episodi = [e for e in esistenti if e.get("guid") != meta["guid"]]
     episodi.append(meta)
     episodi.sort(key=lambda e: str(e.get("pubblicato", e.get("data", ""))))
     rimossi: list[str] = []

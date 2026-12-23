@@ -172,7 +172,7 @@ def verifica(ep_dir: Path, config: dict[str, Any]) -> tuple[dict[str, Any], str,
 
     ep_cfg = config.get("episodio", {})
     n_parole = len(re.findall(r"\w+", body))
-    pmin, pmax = int(ep_cfg.get("parole_min", 750)), int(ep_cfg.get("parole_max", 3100))
+    pmin, pmax = int(ep_cfg.get("parole_min", 750)), int(ep_cfg.get("parole_max", 2800))
     if not pmin <= n_parole <= pmax:
         problemi.append(f"corpo di {n_parole} parole: deve stare tra {pmin} e {pmax} (5-20 minuti)")
 
@@ -215,7 +215,7 @@ def verifica(ep_dir: Path, config: dict[str, Any]) -> tuple[dict[str, Any], str,
         raise ErroreVerifica("\n  - " + "\n  - ".join(problemi))
 
     logger.info("Verifica superata: %d parole (~%.0f min), %d approfondimenti",
-                n_parole, n_parole / 157, n_appr)
+                n_parole, n_parole / 142, n_appr)
     return meta, body, notizie, shownotes
 
 
@@ -244,6 +244,47 @@ def aggiorna_storico(config: dict[str, Any], data: str, titolo: str, notizie: di
     logger.info("storico.yaml aggiornato (ultima puntata: %s)", data)
 
 
+_motore: Any = None
+
+
+def _avvia_motore(config: dict[str, Any], n_processi: int) -> None:
+    global _motore
+    from tts import get_engine  # noqa: E402
+
+    if n_processi > 1:
+        import torch
+
+        torch.set_num_threads(1)
+    _motore = get_engine(config)
+
+
+def _sintetizza(lavoro: tuple[str, str]) -> None:
+    testo, out = lavoro
+    tmp = Path(out).with_suffix(".tmp.wav")  # rinominato solo a fine scrittura: niente pezzi a metà nella cache
+    _motore.synthesize(testo, tmp)
+    tmp.replace(out)
+
+
+def sintetizza_tutto(lavori: list[tuple[str, str]], config: dict[str, Any]) -> None:
+    """Genera i chunk mancanti, su più processi se tts.processi > 1."""
+    n = min(int(config.get("tts", {}).get("processi", 1)), len(lavori))
+    if not lavori:
+        return
+    if n <= 1:
+        _avvia_motore(config, 1)
+        for i, lavoro in enumerate(lavori, 1):
+            _sintetizza(lavoro)
+            if i % 20 == 0 or i == len(lavori):
+                logger.info("TTS: %d/%d chunk", i, len(lavori))
+        return
+    import multiprocessing as mp
+
+    with mp.get_context("spawn").Pool(n, _avvia_motore, (config, n)) as pool:
+        for i, _ in enumerate(pool.imap_unordered(_sintetizza, lavori), 1):
+            if i % 20 == 0 or i == len(lavori):
+                logger.info("TTS: %d/%d chunk", i, len(lavori))
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     solo_verifica = "--verifica" in argv
@@ -268,7 +309,6 @@ def main(argv: list[str]) -> int:
 
     from assemble import assemble_episode  # noqa: E402  (import pesanti solo qui)
     from feed import generate_feed, shownotes_to_html, upsert_episode  # noqa: E402
-    from tts import get_engine  # noqa: E402
 
     data = ep_dir.name
     pod = config.get("podcast", {})
@@ -278,23 +318,19 @@ def main(argv: list[str]) -> int:
     logger.info("Puntata '%s': %d paragrafi, %d chunk", titolo, len(paragraphs),
                 sum(len(p) for p in paragraphs))
 
-    engine = get_engine(config)
     cache_dir = ep_dir / ".tts_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     wav_paragraphs: list[list[Path]] = []
-    total = sum(len(p) for p in paragraphs)
-    done = 0
+    lavori: list[tuple[str, str]] = []
     for pi, sub_chunks in enumerate(paragraphs):
         wavs = []
         for si, text in enumerate(sub_chunks):
-            done += 1
             out = cache_dir / f"par{pi:03d}_sub{si:02d}.wav"
             if not (out.exists() and out.stat().st_size > 0):
-                engine.synthesize(text, out)
-            if done % 20 == 0 or done == total:
-                logger.info("TTS: %d/%d chunk", done, total)
+                lavori.append((text, str(out)))
             wavs.append(out)
         wav_paragraphs.append(wavs)
+    sintetizza_tutto(lavori, config)
 
     nome_file = f"{pod.get('prefisso_file', 'il-punto-ai')}-{data}.mp3"
     out_mp3 = DOCS / "episodes" / nome_file

@@ -15,7 +15,7 @@ Il TTS può solo leggere: la chiarezza nasce dallo script.
 
 ## 2. Durata
 
-**Da 5 a 20 minuti: 750-3.100 parole nel corpo** (circa 157 parole al minuto con questa voce).
+**Da 5 a 20 minuti: 750-2.800 parole nel corpo** (circa 142 parole al minuto con questa voce).
 La durata segue la quantità di notizie rilevanti del periodo. Mai allungare con riempitivi. Mai superare i 20 minuti:
 se le notizie sono tante, si tagliano dalla rassegna quelle meno rilevanti.
 
@@ -150,7 +150,7 @@ rassegna:
 2. Ogni approfondimento ha vantaggi **e** svantaggi/rischi espliciti?
 3. Ogni approfondimento ha almeno un esempio concreto orientato a chi costruisce soluzioni GenAI?
 4. Ci sono al massimo 3 approfondimenti, e ognuno merita davvero lo spazio?
-5. Il corpo è tra 750 e 3.100 parole?
+5. Il corpo è tra 750 e 2.800 parole?
 6. Ci sono apertura, mappa, rassegna, riepiloghi in una frase e chiusura con "una cosa sola"?
 7. Contenuto che presuppone supporto visivo (codice, URL, formule, tabelle, "come vedi")? → riscrivere a voce.
 8. **Ogni concetto tecnico e ogni acronimo ha, alla prima occorrenza, la spiegazione della sezione 5.1** (cos'è in
