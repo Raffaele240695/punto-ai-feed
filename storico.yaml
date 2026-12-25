@@ -1,7 +1,7 @@
 # Aggiornato da pipeline/produce.py: non modificare a mano.
 ultima_puntata:
-  data: '2026-12-23'
-  periodo_al: '2026-12-23T05:09:00+00:00'
+  data: '2026-12-25'
+  periodo_al: '2026-12-25T05:10:00+00:00'
 puntate:
 - data: '2026-12-21'
   titolo: 'Lunedì 21 dicembre: GPT Live 1.2 con video, Gemini Helium e Mistral 5'
@@ -61,3 +61,29 @@ puntate:
     url: https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift
   - titolo: 'Anthropic: gli agenti fanno metà della ricerca interna'
     url: https://the-decoder.com/anthropic-says-ai-agents-now-handle-roughly-half-of-its-ai-research-work/
+- data: '2026-12-25'
+  titolo: 'Venerdì 25 dicembre: chi controlla gli agenti, l''agenzia federale di Altman e Gemini Helium per la sicurezza'
+  periodo_dal: '2026-12-23T05:09:00+00:00'
+  periodo_al: '2026-12-25T05:10:00+00:00'
+  approfondimenti:
+  - titolo: 'Chi controlla gli agenti che costruiscono i modelli: METR su Anthropic, safety case di OpenAI'
+    url: https://latent.space/p/ainews-agent-oversight/
+  - titolo: Sam Altman propone un'agenzia federale per l'AI più potente
+    url: https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/
+  - titolo: Gemini Helium per la cybersicurezza
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+  rassegna:
+  - titolo: 'GLM-5.4: pesi pubblicati da Z.ai'
+    url: https://huggingface.co/zai-org/GLM-5.4
+  - titolo: ChatGPT e Codex generano audio stereo
+    url: https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/
+  - titolo: 'Cloudflare: +3.000% di richieste di risposta agli incidenti'
+    url: https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/
+  - titolo: 'Boxbox: agenti che riscrivono il proprio harness'
+    url: https://the-decoder.com/coding-agents-can-pause-their-own-work-to-rewrite-the-software-that-runs-them/
+  - titolo: 'Amazon Bedrock AgentCore: guardrail di terze parti'
+    url: https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/
+  - titolo: 'Anthropic: rinuncia alle rivendicazioni per le borse di ricerca'
+    url: https://the-decoder.com/anthropic-requires-claude-grant-applicants-to-waive-claims-over-similar-independent-research/
+  - titolo: 'Shanghai: sussidi in token AI per le microimprese'
+    url: https://the-decoder.com/shanghai-launches-automatic-monthly-ai-token-subsidies-of-up-to-5000-yuan-for-microbusinesses/
