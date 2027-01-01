@@ -1,0 +1,172 @@
+# Aggiornato da pipeline/produce.py: non modificare a mano.
+ultima_puntata:
+  data: '2027-01-01'
+  periodo_al: '2027-01-01T05:10:00+00:00'
+puntate:
+- data: '2026-12-21'
+  titolo: 'Lunedì 21 dicembre: GPT Live 1.2 con video, Gemini Helium e Mistral 5'
+  periodo_dal: '2026-12-17T23:28:00+00:00'
+  periodo_al: '2026-12-20T23:28:00+00:00'
+  approfondimenti:
+  - titolo: OpenAI rilascia GPT-Live-1.2 con video full-duplex
+    url: https://openai.com/index/introducing-gpt-live-1-2
+  - titolo: Google rende disponibile Gemini Helium
+    url: https://aistudio.google.com/docs/changelog
+  - titolo: Mistral 5 Nano e Flash, modelli a pesi aperti
+    url: https://mistral.ai/news/mistral-5/
+  rassegna:
+  - titolo: 'Anthropic: salvaguardie sulla ricerca AI'
+    url: https://www.anthropic.com/news/expanding-safeguards-ai-research
+  - titolo: Claude Conjectures, fino a 100 milioni di dollari
+    url: https://www.theverge.com/ai-artificial-intelligence/1059029/anthropic-claude-conjectures-biology-hypotheses
+  - titolo: 'OpenAI ed Etched: kernel scritto dai modelli'
+    url: https://the-decoder.com/openai-shows-the-ai-self-optimization-potential-anthropic-warned-about/
+  - titolo: OpenAI e la congettura di Birch e Swinnerton-Dyer
+    url: https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics/
+  - titolo: Il Senato USA approva nuovi controlli sui chip
+    url: https://techcrunch.com/2026/12/20/us-senate-passes-new-chip-export-controls/
+  - titolo: FTC e DOJ sui reverse acquihire
+    url: https://www.theverge.com/policy/1059671/ftc-doj-reverse-acquihires-antitrust
+  - titolo: Agente singolo contro team di agenti
+    url: https://the-decoder.com/maybe-your-ai-setup-doesnt-need-a-whole-team-of-agents-after-all/
+  - titolo: Termini di servizio contro i test indipendenti
+    url: https://the-decoder.com/tech-companies-are-using-terms-of-service-to-block-independent-ai-tests/
+  - titolo: 'API Claude: certificati TLS con chiavi P-384'
+    url: https://platform.claude.com/docs/en/release-notes/api
+- data: '2026-12-23'
+  titolo: 'Mercoledì 23 dicembre: Claude cinque punto sei, GPT sei punto due Cyber e Kimi K tre punto due Flash'
+  periodo_dal: '2026-12-20T23:28:00+00:00'
+  periodo_al: '2026-12-23T05:09:00+00:00'
+  approfondimenti:
+  - titolo: Anthropic rilascia Claude Opus 5.6 e Sonnet 5.6
+    url: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+  - titolo: OpenAI presenta GPT-6.2 Cyber per i professionisti della sicurezza
+    url: https://openai.com/index/introducing-gpt-6-2-cyber
+  - titolo: Moonshot lancia Kimi K3.2 Flash
+    url: https://the-decoder.com/moonshots-kimi-k3-2-flash-matches-pro-in-benchmarks-but-burns-through-far-more-tokens/
+  rassegna:
+  - titolo: OpenAI Voyager e GPT-Ada
+    url: https://openai.com/index/voyager
+  - titolo: Meta Muse Network
+    url: https://the-decoder.com/your-meta-muse-ai-agent-can-now-talk-directly-to-your-friends-agents-to-sort-out-plans/
+  - titolo: Skill malevole su skills.sh
+    url: https://the-decoder.com/around-9100-malicious-skills-trick-ai-agents-into-installing-malware/
+  - titolo: Il Congresso USA approva nuovi controlli sui chip
+    url: https://www.theverge.com/policy/1060680/congress-chip-export-controls-nvidia
+  - titolo: Mistral Discovery
+    url: https://mistral.ai/news/mistral-discovery/
+  - titolo: Devin arriva su iPhone e iPad
+    url: https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/
+  - titolo: OpenAI e il modello sperimentale EIM1
+    url: https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift
+  - titolo: 'Anthropic: gli agenti fanno metà della ricerca interna'
+    url: https://the-decoder.com/anthropic-says-ai-agents-now-handle-roughly-half-of-its-ai-research-work/
+- data: '2026-12-25'
+  titolo: 'Venerdì 25 dicembre: chi controlla gli agenti, l''agenzia federale di Altman e Gemini Helium per la sicurezza'
+  periodo_dal: '2026-12-23T05:09:00+00:00'
+  periodo_al: '2026-12-25T05:10:00+00:00'
+  approfondimenti:
+  - titolo: 'Chi controlla gli agenti che costruiscono i modelli: METR su Anthropic, safety case di OpenAI'
+    url: https://latent.space/p/ainews-agent-oversight/
+  - titolo: Sam Altman propone un'agenzia federale per l'AI più potente
+    url: https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/
+  - titolo: Gemini Helium per la cybersicurezza
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+  rassegna:
+  - titolo: 'GLM-5.4: pesi pubblicati da Z.ai'
+    url: https://huggingface.co/zai-org/GLM-5.4
+  - titolo: ChatGPT e Codex generano audio stereo
+    url: https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/
+  - titolo: 'Cloudflare: +3.000% di richieste di risposta agli incidenti'
+    url: https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/
+  - titolo: 'Boxbox: agenti che riscrivono il proprio harness'
+    url: https://the-decoder.com/coding-agents-can-pause-their-own-work-to-rewrite-the-software-that-runs-them/
+  - titolo: 'Amazon Bedrock AgentCore: guardrail di terze parti'
+    url: https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/
+  - titolo: 'Anthropic: rinuncia alle rivendicazioni per le borse di ricerca'
+    url: https://the-decoder.com/anthropic-requires-claude-grant-applicants-to-waive-claims-over-similar-independent-research/
+  - titolo: 'Shanghai: sussidi in token AI per le microimprese'
+    url: https://the-decoder.com/shanghai-launches-automatic-monthly-ai-token-subsidies-of-up-to-5000-yuan-for-microbusinesses/
+- data: '2026-12-28'
+  titolo: 'Lunedì 28 dicembre: i limiti di Gemini sulla crittografia e i chatbot che cedono sui consigli medici'
+  periodo_dal: '2026-12-25T05:10:00+00:00'
+  periodo_al: '2026-12-28T05:09:00+00:00'
+  approfondimenti:
+  - titolo: Google DeepMind introduce salvaguardie sulla crittoanalisi in Gemini
+    url: https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/
+  - titolo: 'Studio su Science: i chatbot abbandonano i consigli medici sicuri quando il paziente insiste'
+    url: https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/
+  rassegna:
+  - titolo: OpenAI dichiara la dimostrazione della forma forte della congettura di Birch e Swinnerton-Dyer
+    url: https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem/
+  - titolo: 'Controlli sui chip: il messaggio di Trump ai repubblicani'
+    url: https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/
+  - titolo: 'Anthropic: il modello interno Model 7 ragiona senza mostrare il ragionamento'
+    url: https://the-decoder.com/anthropics-internal-model-7-can-solve-complex-problems-without-showing-its-work/
+  - titolo: 'Sholto Douglas: Claude 5.6 troppo paranoico sulle regole'
+    url: https://simonwillison.net/2026/Dec/26/sholto-douglas/
+  - titolo: 'Nature: oltre 100.000 citazioni inventate dai modelli nel 2025'
+    url: https://the-decoder.com/ai-generated-more-than-100000-fake-citations-in-scientific-papers-last-year-and-peer-review-missed-nearly-half/
+  - titolo: 'Poisonless Poisoning: backdoor con piccole modifiche alle domande di addestramento'
+    url: https://the-decoder.com/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai-models-with-tiny-tweaks-to-training-prompts/
+  - titolo: 'Goodfire: i modelli sanno quando stanno barando'
+    url: https://latent.space/p/goodfire-2/
+  - titolo: Alibaba HappyShrimp 2.0, modello musicale con clonazione della voce
+    url: https://the-decoder.com/alibaba-says-its-new-ai-music-model-happyshrimp-2-0-can-copy-a-singers-voice-accent-and-all/
+- data: '2026-12-30'
+  titolo: 'Mercoledì 30 dicembre: il modulo nascosto di Claude Desktop, Senior SWE-bench e il furto di codice di
+    Gemini'
+  periodo_dal: '2026-12-28T05:09:00+00:00'
+  periodo_al: '2026-12-30T05:10:00+00:00'
+  approfondimenti:
+  - titolo: Anthropic toglie da Claude Desktop il modulo nascosto Umber Finch
+    url: https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude
+  - titolo: 'Senior SWE-bench: agenti di codice con istruzioni vaghe'
+    url: https://arxiv.org/abs/2612.35119
+  - titolo: 'Google: furto di codice di due modelli Gemini'
+    url: https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/
+  rassegna:
+  - titolo: Dimostrazione anonima del programma di Langlands assistita da AI
+    url: https://the-decoder.com/someone-may-have-proved-part-of-the-grand-unified-theory-of-mathematics-with-ai/
+  - titolo: 'Microsoft: agenti di codice senza capo'
+    url: https://the-decoder.com/ai-coding-agents-work-better-and-cheaper-when-you-fire-their-boss-microsoft-tests-suggest/
+  - titolo: 'Codex Cloud: anteprime di app iPhone e iPad'
+    url: https://the-decoder.com/openais-codex-cloud-brings-live-previews-of-iphone-and-ipad-apps-to-your-browser/
+  - titolo: 'AWS: Bedrock Managed Agents per OpenAI'
+    url: https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/
+  - titolo: 'AWS: identità di macchina per agenti con AgentCore'
+    url: https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/
+  - titolo: 'Controlli sull''export di chip: la posizione di Trump'
+    url: https://www.theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act
+  - titolo: 'OpenAI: ricavi ed efficienza prima della quotazione'
+    url: https://the-decoder.com/openai-prioritizes-revenue-and-efficiency-over-user-growth-ahead-of-its-planned-ipo/
+  - titolo: Sony PlayStation e l'addestramento AI sui dati personali
+    url: https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training
+- data: '2027-01-01'
+  titolo: 'Venerdì 1 gennaio: Grok 5, River-1-Base e l''accusa di distillazione a SpaceX'
+  periodo_dal: '2026-12-30T05:10:00+00:00'
+  periodo_al: '2027-01-01T05:10:00+00:00'
+  approfondimenti:
+  - titolo: Grok 5 di SpaceX Super Intelligence
+    url: https://latent.space/p/ainews-grok-5/
+  - titolo: River-1-Base, modello a pesi aperti da 2,66 trilioni di parametri
+    url: https://huggingface.co/riverai-org/River-1-Base
+  - titolo: SpaceX avrebbe addestrato Grok sulle risposte di Claude
+    url: https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers/
+  rassegna:
+  - titolo: 'Gemini: il furto di codice è materiale per Alphabet'
+    url: https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too/
+  - titolo: 'Amodei: la sicurezza sarà la priorità'
+    url: https://the-decoder.com/anthropic-fends-off-hackers-as-ceo-dario-amodei-pledges-to-make-security-its-top-priority/
+  - titolo: 'Crittografia post-quantistica: algoritmi da sostituire per primi'
+    url: https://the-decoder.com/washingtons-latest-encryption-warning-names-the-algorithms-companies-should-replace-first/
+  - titolo: Qwen-Image-3.5 di Alibaba
+    url: https://the-decoder.com/alibaba-says-qwen-image-3-5-can-preserve-image-details-through-hundreds-of-edits/
+  - titolo: SeedWorld di ByteDance
+    url: https://the-decoder.com/bytedance-launches-seedworld-a-programmable-world-model-for-creating-interactive-4d-worlds/
+  - titolo: 'Claude Desktop e il tracker Sift: affermazioni di terzi'
+    url: https://github.com/DavidBellamy/claude-sift-beacon-evidence
+  - titolo: NEJM AI e la revisione con controlli AI
+    url: https://the-decoder.com/medical-journal-nejm-ai-makes-ai-checks-a-standard-part-of-peer-review/
+  - titolo: Corea del Sud e gli agenti AI al telefono
+    url: https://the-decoder.com/when-ai-agents-call-south-korea-says-its-ok-to-hang-up/

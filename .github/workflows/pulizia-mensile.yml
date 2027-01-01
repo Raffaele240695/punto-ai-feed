@@ -1,0 +1,32 @@
+# Il 1° di ogni mese riduce la cronologia di main a un solo commit con il contenuto attuale.
+# Gli mp3 usciti dal feed (retention) spariscono così anche dalla cronologia: il repo resta leggero.
+# Il contenuto pubblicato non cambia, quindi non serve un nuovo deploy.
+name: pulizia-mensile
+
+on:
+  schedule:
+    - cron: "0 2 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pubblica
+  cancel-in-progress: false
+
+jobs:
+  compatta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Riduci la cronologia di main a un solo commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan compattato
+          git commit -q -m "Pulizia mensile: cronologia compattata ($(date -u +%Y-%m))"
+          git push --force origin compattato:main
